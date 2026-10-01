@@ -2,7 +2,7 @@ import sys
 import os
 import logging
 from whatsapp_parser import agrupar_mensajes_generator
-from stats import contar_por_remitente_from_generator, top_n
+from stats import contar_por_remitente_from_generator
 from contacts import load_contacts_from_env, resolve_remitentes_generator
 from dates import obtener_rango_fecha
 

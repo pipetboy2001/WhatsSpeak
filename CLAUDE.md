@@ -21,7 +21,10 @@ Análisis de estadísticas de mensajes.
 
 #### `contacts.py`
 Mapeo de nombres a números de teléfono.
-- **`load_contacts_from_env(default_csv)`**: Carga contactos desde CSV (ruta configurable vía `CONTACT_CSV`)
+- **`load_contacts_from_env(default_csv, default_folder)`**: Carga contactos desde:
+  1. Carpeta `contacts/` (múltiples CSVs)
+  2. Archivo único `contacts.csv`
+  - Configurable vía `CONTACT_FOLDER` o `CONTACT_CSV`
 - **`resolve_remitentes_generator(mensajes_gen, contacts_map)`**: Reemplaza nombres de remitentes por números de teléfono si existen en el mapeo
 - **`_normalize_name(s)`**: Normaliza nombres para comparación (minúsculas, espacios, sin paréntesis)
 
@@ -54,12 +57,25 @@ Formato esperado de WhatsApp:
 - Formatos de hora 12h (AM/PM) y 24h
 - Caracteres especiales y emojis (con manejo de errores)
 
-### Archivo de Contactos (`contacts.csv`)
-Mapeo de nombres a números de teléfono. Formato flexible (se adapta a exportaciones de distintos servicios):
+### Contactos
+
+**Opción 1: Carpeta de múltiples CSVs (Recomendado)**
 ```
-First Name,Last Name,Phone Value
+contacts/
+  ├── main.csv
+  ├── admins.csv
+  └── otros.csv
+```
+Todos los CSV se cargan automáticamente. Formato flexible (se adapta a exportaciones de distintos servicios):
+```
+First Name,Last Name,Phone 1 - Value
 Juan,Pérez,+34912345678
 María,García,+34987654321
+```
+
+**Opción 2: Archivo único (Fallback)**
+```
+contacts.csv (en la raíz)
 ```
 
 **Campos reconocidos**: First Name, Middle Name, Last Name, Nickname, File As, Phone Value
@@ -70,14 +86,17 @@ María,García,+34987654321
 # Nombre del archivo de chat (default: chat.txt)
 CHAT_FILE=mi_chat.txt
 
-# Ruta del archivo CSV de contactos (default: contacts.csv)
+# Carpeta con múltiples CSVs de contactos (default: contacts/)
+CONTACT_FOLDER=contacts/
+
+# O archivo único de contactos (fallback si CONTACT_FOLDER no existe)
 CONTACT_CSV=mis_contactos.csv
 ```
 
 O usando `.env`:
 ```
 CHAT_FILE=chat.txt
-CONTACT_CSV=contacts.csv
+CONTACT_FOLDER=contacts/
 ```
 
 ## Instalación y Uso

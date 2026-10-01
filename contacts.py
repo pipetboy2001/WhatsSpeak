@@ -2,6 +2,7 @@ import os
 import csv
 import re
 import logging
+from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
@@ -56,12 +57,8 @@ def _name_variants(row):
     return {_normalize_name(v) for v in variants if v}
 
 
-def load_contacts_from_env(default_csv='contacts.csv'):
-    """Cargar un mapeo de nombre_normalizado -> telefono a partir del CSV
-    La ruta se toma de la variable de entorno CONTACT_CSV si existe,
-    sino se usa `default_csv` en el directorio actual.
-    """
-    path = os.environ.get('CONTACT_CSV', default_csv)
+def _load_csv_file(path):
+    """Cargar contactos de un archivo CSV individual."""
     mapping = {}
     try:
         with open(path, encoding='utf-8', newline='') as f:
@@ -86,13 +83,47 @@ def load_contacts_from_env(default_csv='contacts.csv'):
 
             if row_count > 0 and valid_count == 0:
                 logger.warning(f"CSV '{path}' contiene {row_count} fila(s) pero ninguna con teléfono válido")
-    except FileNotFoundError:
-        logger.debug(f"Archivo de contactos no encontrado: {path}")
-        return {}
     except Exception as e:
         logger.error(f"Error al cargar CSV '{path}': {e}")
-        return {}
     return mapping
+
+
+def load_contacts_from_env(default_csv='contacts.csv', default_folder='contacts'):
+    """Cargar contactos desde carpeta de CSVs o archivo individual.
+
+    Prioridad:
+    1. CONTACT_FOLDER env var (carpeta con múltiples CSVs)
+    2. CONTACT_CSV env var (archivo único)
+    3. Carpeta default 'contacts'
+    4. Archivo default 'contacts.csv'
+    """
+    mapping = {}
+
+    # Intentar cargar desde carpeta primero
+    folder = os.environ.get('CONTACT_FOLDER', default_folder)
+    if os.path.isdir(folder):
+        logger.debug(f"Cargando contactos desde carpeta: {folder}")
+        csv_files = list(Path(folder).glob('*.csv'))
+        if csv_files:
+            for csv_file in sorted(csv_files):
+                logger.debug(f"Procesando: {csv_file}")
+                file_mapping = _load_csv_file(str(csv_file))
+                mapping.update(file_mapping)
+            if mapping:
+                logger.info(f"Cargados {len(mapping)} contactos desde {len(csv_files)} archivo(s)")
+            return mapping
+
+    # Fallback a archivo único
+    file_path = os.environ.get('CONTACT_CSV', default_csv)
+    if os.path.isfile(file_path):
+        logger.debug(f"Cargando contactos desde archivo: {file_path}")
+        mapping = _load_csv_file(file_path)
+        if mapping:
+            logger.info(f"Cargados {len(mapping)} contactos desde archivo")
+        return mapping
+
+    logger.debug(f"No se encontraron contactos (ni carpeta '{folder}' ni archivo '{file_path}')")
+    return {}
 
 
 def resolve_remitentes_generator(mensajes_gen, contacts_map):

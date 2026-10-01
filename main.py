@@ -82,12 +82,12 @@ def mostrar_menu():
     print("11. Salir")
 
 OPCIONES = {
-    "1": ("todos", None, "todos"),
+    "1": ("todos", "todos", "top"),
     "2": ("mes_anterior", "mes", "top"),
     "3": ("mes_actual", "mes", "top"),
     "4": ("año_actual", "año", "top"),
     "5": ("año_anterior", "año", "top"),
-    "6": ("todos", None, "menos"),
+    "6": ("todos", "todos", "menos"),
     "7": ("mes_anterior", "mes", "menos"),
     "8": ("mes_actual", "mes", "menos"),
     "9": ("año_actual", "año", "menos"),
@@ -125,7 +125,11 @@ def main():
             continue
 
         tipo_rango, tipo_etiqueta, accion = OPCIONES[opcion]
-        inicio, fin, nombre = obtener_rango_fecha(tipo_rango) if tipo_rango != "todos" else (None, None, "todos los tiempos")
+        if tipo_rango == "todos":
+            inicio, fin, nombre = None, None, "todos los tiempos"
+        else:
+            inicio, fin, nombre = obtener_rango_fecha(tipo_rango)
+
         conteo = _procesar_archivo(archivo, contactos_map, inicio, fin)
 
         if accion == "top":

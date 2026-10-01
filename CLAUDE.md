@@ -22,7 +22,7 @@ Análisis de estadísticas de mensajes.
 #### `contacts.py`
 Mapeo de nombres a números de teléfono.
 - **`load_contacts_from_env(default_csv, default_folder)`**: Carga contactos desde:
-  1. Carpeta `contacts/` (múltiples CSVs)
+  1. Carpeta `contact_files/` (múltiples CSVs)
   2. Archivo único `contacts.csv`
   - Configurable vía `CONTACT_FOLDER` o `CONTACT_CSV`
 - **`resolve_remitentes_generator(mensajes_gen, contacts_map)`**: Reemplaza nombres de remitentes por números de teléfono si existen en el mapeo
@@ -61,7 +61,7 @@ Formato esperado de WhatsApp:
 
 **Opción 1: Carpeta de múltiples CSVs (Recomendado)**
 ```
-contacts/
+contact_files/
   ├── main.csv
   ├── admins.csv
   └── otros.csv
@@ -86,8 +86,8 @@ contacts.csv (en la raíz)
 # Nombre del archivo de chat (default: chat.txt)
 CHAT_FILE=mi_chat.txt
 
-# Carpeta con múltiples CSVs de contactos (default: contacts/)
-CONTACT_FOLDER=contacts/
+# Carpeta con múltiples CSVs de contactos (default: contact_files/)
+CONTACT_FOLDER=contact_files/
 
 # O archivo único de contactos (fallback si CONTACT_FOLDER no existe)
 CONTACT_CSV=mis_contactos.csv
@@ -96,7 +96,7 @@ CONTACT_CSV=mis_contactos.csv
 O usando `.env`:
 ```
 CHAT_FILE=chat.txt
-CONTACT_FOLDER=contacts/
+CONTACT_FOLDER=contact_files/
 ```
 
 ## Instalación y Uso

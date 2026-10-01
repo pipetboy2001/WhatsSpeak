@@ -88,7 +88,7 @@ def _load_csv_file(path):
     return mapping
 
 
-def load_contacts_from_env(default_csv='contacts.csv', default_folder='contacts'):
+def load_contacts_from_env(default_csv='contacts.csv', default_folder='contact_files'):
     """Cargar contactos desde carpeta de CSVs o archivo individual.
 
     Prioridad:

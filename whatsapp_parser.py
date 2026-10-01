@@ -38,8 +38,10 @@ def agrupar_mensajes_generator(line_iterable):
         if inicio_re.match(linea):
             if current:
                 fecha = parse_datetime(current[0])
-                texto = '\n'.join(current[2]).strip()
-                yield (fecha, current[1], texto)
+                remitente = current[1]
+                if remitente:
+                    texto = '\n'.join(current[2]).strip()
+                    yield (fecha, remitente, texto)
             if ' - ' in linea:
                 datetime_part, rest = linea.split(' - ', 1)
             else:
@@ -47,14 +49,14 @@ def agrupar_mensajes_generator(line_iterable):
             remitente, texto = (None, rest)
             if ': ' in rest:
                 remitente, texto = rest.split(': ', 1)
-            current = (datetime_part.strip(), remitente.strip() if remitente else None, [texto])
+            if remitente and remitente.strip():
+                current = (datetime_part.strip(), remitente.strip(), [texto])
+            else:
+                current = None
         else:
             if current:
                 current[2].append(linea)
-            else:
-                # Línea suelta antes del primer encabezado
-                yield (None, None, linea.strip())
-    if current:
+    if current and current[1]:
         fecha = parse_datetime(current[0])
         texto = '\n'.join(current[2]).strip()
         yield (fecha, current[1], texto)

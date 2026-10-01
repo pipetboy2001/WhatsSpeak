@@ -5,13 +5,18 @@ from stats import contar_por_remitente_from_generator, top_n
 from contacts import load_contacts_from_env, resolve_remitentes_generator
 from dates import obtener_rango_fecha
 
-# Intentar cargar .env si python-dotenv está disponible (opcional)
 try:
     from dotenv import load_dotenv
     load_dotenv()
 except Exception:
-    # python-dotenv no está disponible; continuamos usando os.environ
     pass
+
+def _procesar_archivo(archivo, contactos_map, inicio=None, fin=None):
+    with open(archivo, 'r', encoding='utf-8', errors='ignore') as f:
+        mensajes = agrupar_mensajes_generator(f)
+        mensajes = resolve_remitentes_generator(mensajes, contactos_map)
+        conteo = contar_por_remitente_from_generator(mensajes, inicio, fin)
+    return conteo
 
 def mostrar_resultados(conteo_usuarios, etiqueta, tipo):
     if not conteo_usuarios:
@@ -48,7 +53,6 @@ def mostrar_menos_hablador(conteo_usuarios, etiqueta):
         for usuario, cuenta in menos_habladores:
             print(f" - {usuario}")
 
-# --- Menú principal ---
 def mostrar_menu():
     print("\n--- Análisis de WhatsApp ---")
     print("1. Top de todos los tiempos")
@@ -63,106 +67,57 @@ def mostrar_menu():
     print("10. Menos hablador (año pasado)")
     print("11. Salir")
 
+OPCIONES = {
+    "1": ("todos", None, "todos"),
+    "2": ("mes_anterior", "mes", "top"),
+    "3": ("mes_actual", "mes", "top"),
+    "4": ("año_actual", "año", "top"),
+    "5": ("año_anterior", "año", "top"),
+    "6": ("todos", None, "menos"),
+    "7": ("mes_anterior", "mes", "menos"),
+    "8": ("mes_actual", "mes", "menos"),
+    "9": ("año_actual", "año", "menos"),
+    "10": ("año_anterior", "año", "menos"),
+}
+
 def main():
-    # Prioridad: primer argumento CLI > variable de entorno CHAT_FILE > valor por defecto 'chat.txt'
     archivo = None
     if len(sys.argv) > 1 and sys.argv[1].strip():
         archivo = sys.argv[1].strip()
     else:
         archivo = os.environ.get('CHAT_FILE', 'chat.txt')
 
-    try:
-        open(archivo, 'r', encoding='utf-8').close()
-    except FileNotFoundError:
+    if not os.path.isfile(archivo):
         print(f"No se encontró el archivo de chat: {archivo}")
         print("Especifica el archivo mediante la variable de entorno CHAT_FILE o pasando el nombre como argumento: python main.py <archivo>")
         sys.exit(1)
 
-    # Cargar contactos (ruta configurable vía CONTACT_CSV en el env)
     contactos_map = load_contacts_from_env('contact.csv')
 
     while True:
         mostrar_menu()
         opcion = input("Selecciona una opción (1-11): ")
-        # Validar entrada: debe ser un número entre 1 y 11
+
         if not opcion.isdigit() or int(opcion) < 1 or int(opcion) > 11:
             print("Opción no válida. Intenta de nuevo.")
             continue
 
-        if opcion == "1":
-            with open(archivo, 'r', encoding='utf-8') as f:
-                mensajes = agrupar_mensajes_generator(f)
-                mensajes = resolve_remitentes_generator(mensajes, contactos_map)
-                conteo = contar_por_remitente_from_generator(mensajes)
-            mostrar_resultados(conteo, "todos los tiempos", "todos")
-        elif opcion == "2":
-            inicio, fin, nombre = obtener_rango_fecha('mes_anterior')
-            with open(archivo, 'r', encoding='utf-8') as f:
-                mensajes = agrupar_mensajes_generator(f)
-                mensajes = resolve_remitentes_generator(mensajes, contactos_map)
-                conteo = contar_por_remitente_from_generator(mensajes, inicio, fin)
-            mostrar_resultados(conteo, nombre, "mes")
-        elif opcion == "3":
-            inicio, fin, nombre = obtener_rango_fecha('mes_actual')
-            with open(archivo, 'r', encoding='utf-8') as f:
-                mensajes = agrupar_mensajes_generator(f)
-                mensajes = resolve_remitentes_generator(mensajes, contactos_map)
-                conteo = contar_por_remitente_from_generator(mensajes, inicio, fin)
-            mostrar_resultados(conteo, nombre, "mes")
-        elif opcion == "4":
-            inicio, fin, nombre = obtener_rango_fecha('año_actual')
-            with open(archivo, 'r', encoding='utf-8') as f:
-                mensajes = agrupar_mensajes_generator(f)
-                mensajes = resolve_remitentes_generator(mensajes, contactos_map)
-                conteo = contar_por_remitente_from_generator(mensajes, inicio, fin)
-            mostrar_resultados(conteo, nombre, "año")
-        elif opcion == "5":
-            inicio, fin, nombre = obtener_rango_fecha('año_anterior')
-            with open(archivo, 'r', encoding='utf-8') as f:
-                mensajes = agrupar_mensajes_generator(f)
-                mensajes = resolve_remitentes_generator(mensajes, contactos_map)
-                conteo = contar_por_remitente_from_generator(mensajes, inicio, fin)
-            mostrar_resultados(conteo, nombre, "año")
-        elif opcion == "6":
-            # Menos hablador: todos los tiempos
-            with open(archivo, 'r', encoding='utf-8') as f:
-                mensajes = agrupar_mensajes_generator(f)
-                mensajes = resolve_remitentes_generator(mensajes, contactos_map)
-                conteo = contar_por_remitente_from_generator(mensajes)
-            mostrar_menos_hablador(conteo, "todos los tiempos")
-        elif opcion == "7":
-            inicio, fin, nombre = obtener_rango_fecha('mes_anterior')
-            with open(archivo, 'r', encoding='utf-8') as f:
-                mensajes = agrupar_mensajes_generator(f)
-                mensajes = resolve_remitentes_generator(mensajes, contactos_map)
-                conteo = contar_por_remitente_from_generator(mensajes, inicio, fin)
-            mostrar_menos_hablador(conteo, nombre)
-        elif opcion == "8":
-            inicio, fin, nombre = obtener_rango_fecha('mes_actual')
-            with open(archivo, 'r', encoding='utf-8') as f:
-                mensajes = agrupar_mensajes_generator(f)
-                mensajes = resolve_remitentes_generator(mensajes, contactos_map)
-                conteo = contar_por_remitente_from_generator(mensajes, inicio, fin)
-            mostrar_menos_hablador(conteo, nombre)
-        elif opcion == "9":
-            inicio, fin, nombre = obtener_rango_fecha('año_actual')
-            with open(archivo, 'r', encoding='utf-8') as f:
-                mensajes = agrupar_mensajes_generator(f)
-                mensajes = resolve_remitentes_generator(mensajes, contactos_map)
-                conteo = contar_por_remitente_from_generator(mensajes, inicio, fin)
-            mostrar_menos_hablador(conteo, nombre)
-        elif opcion == "10":
-            inicio, fin, nombre = obtener_rango_fecha('año_anterior')
-            with open(archivo, 'r', encoding='utf-8') as f:
-                mensajes = agrupar_mensajes_generator(f)
-                mensajes = resolve_remitentes_generator(mensajes, contactos_map)
-                conteo = contar_por_remitente_from_generator(mensajes, inicio, fin)
-            mostrar_menos_hablador(conteo, nombre)
-        elif opcion == "11":
+        if opcion == "11":
             print("Saliendo del programa...")
             break
-        else:
+
+        if opcion not in OPCIONES:
             print("Opción no válida. Intenta de nuevo.")
+            continue
+
+        tipo_rango, tipo_etiqueta, accion = OPCIONES[opcion]
+        inicio, fin, nombre = obtener_rango_fecha(tipo_rango) if tipo_rango != "todos" else (None, None, "todos los tiempos")
+        conteo = _procesar_archivo(archivo, contactos_map, inicio, fin)
+
+        if accion == "top":
+            mostrar_resultados(conteo, nombre, tipo_etiqueta)
+        elif accion == "menos":
+            mostrar_menos_hablador(conteo, nombre)
 
 if __name__ == "__main__":
     main()

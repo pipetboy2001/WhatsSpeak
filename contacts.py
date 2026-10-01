@@ -1,6 +1,9 @@
 import os
 import csv
 import re
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 def _normalize_name(s):
@@ -63,17 +66,31 @@ def load_contacts_from_env(default_csv='contact.csv'):
     try:
         with open(path, encoding='utf-8', newline='') as f:
             reader = csv.DictReader(f)
+            if not reader.fieldnames:
+                logger.warning(f"CSV '{path}' vacío o sin encabezados")
+                return {}
+
+            row_count = 0
+            valid_count = 0
             for row in reader:
+                row_count += 1
+                if not row:
+                    continue
                 phone = _extract_phone_from_row(row)
                 if not phone:
                     continue
+                valid_count += 1
                 for name in _name_variants(row):
                     if name and name not in mapping:
                         mapping[name] = phone
+
+            if row_count > 0 and valid_count == 0:
+                logger.warning(f"CSV '{path}' contiene {row_count} fila(s) pero ninguna con teléfono válido")
     except FileNotFoundError:
-        # no existe archivo de contactos; devolvemos mapeo vacío
+        logger.debug(f"Archivo de contactos no encontrado: {path}")
         return {}
-    except Exception:
+    except Exception as e:
+        logger.error(f"Error al cargar CSV '{path}': {e}")
         return {}
     return mapping
 

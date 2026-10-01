@@ -56,7 +56,7 @@ def _name_variants(row):
     return {_normalize_name(v) for v in variants if v}
 
 
-def load_contacts_from_env(default_csv='contact.csv'):
+def load_contacts_from_env(default_csv='contacts.csv'):
     """Cargar un mapeo de nombre_normalizado -> telefono a partir del CSV
     La ruta se toma de la variable de entorno CONTACT_CSV si existe,
     sino se usa `default_csv` en el directorio actual.

@@ -54,7 +54,7 @@ Formato esperado de WhatsApp:
 - Formatos de hora 12h (AM/PM) y 24h
 - Caracteres especiales y emojis (con manejo de errores)
 
-### Archivo de Contactos (`contact.csv`)
+### Archivo de Contactos (`contacts.csv`)
 Mapeo de nombres a números de teléfono. Formato flexible (se adapta a exportaciones de distintos servicios):
 ```
 First Name,Last Name,Phone Value
@@ -70,14 +70,14 @@ María,García,+34987654321
 # Nombre del archivo de chat (default: chat.txt)
 CHAT_FILE=mi_chat.txt
 
-# Ruta del archivo CSV de contactos (default: contact.csv)
+# Ruta del archivo CSV de contactos (default: contacts.csv)
 CONTACT_CSV=mis_contactos.csv
 ```
 
 O usando `.env`:
 ```
 CHAT_FILE=chat.txt
-CONTACT_CSV=contact.csv
+CONTACT_CSV=contacts.csv
 ```
 
 ## Instalación y Uso

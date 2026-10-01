@@ -1,5 +1,6 @@
 import sys
 import os
+import logging
 from whatsapp_parser import agrupar_mensajes_generator
 from stats import contar_por_remitente_from_generator, top_n
 from contacts import load_contacts_from_env, resolve_remitentes_generator
@@ -11,12 +12,25 @@ try:
 except Exception:
     pass
 
+logging.basicConfig(level=logging.WARNING, format='%(levelname)s: %(message)s')
+logger = logging.getLogger(__name__)
+
 def _procesar_archivo(archivo, contactos_map, inicio=None, fin=None):
-    with open(archivo, 'r', encoding='utf-8', errors='ignore') as f:
-        mensajes = agrupar_mensajes_generator(f)
-        mensajes = resolve_remitentes_generator(mensajes, contactos_map)
-        conteo = contar_por_remitente_from_generator(mensajes, inicio, fin)
-    return conteo
+    try:
+        with open(archivo, 'r', encoding='utf-8') as f:
+            mensajes = agrupar_mensajes_generator(f)
+            mensajes = resolve_remitentes_generator(mensajes, contactos_map)
+            conteo = contar_por_remitente_from_generator(mensajes, inicio, fin)
+        return conteo
+    except UnicodeDecodeError as e:
+        logger.error(f"Error de codificación en {archivo}: {e}")
+        logger.info("Reintentando con codificación UTF-8 más permisiva...")
+        with open(archivo, 'r', encoding='utf-8', errors='replace') as f:
+            mensajes = agrupar_mensajes_generator(f)
+            mensajes = resolve_remitentes_generator(mensajes, contactos_map)
+            conteo = contar_por_remitente_from_generator(mensajes, inicio, fin)
+        logger.warning("Algunos caracteres fueron reemplazados. Verifica la integridad de los datos.")
+        return conteo
 
 def mostrar_resultados(conteo_usuarios, etiqueta, tipo):
     if not conteo_usuarios:

@@ -1,6 +1,6 @@
 import unittest
 from datetime import datetime
-from contacts import _normalize_name, _name_variants, resolve_remitentes_generator
+from whatsapp_speak.contacts import _normalize_name, _name_variants, resolve_remitentes_generator
 
 
 class TestNormalizeName(unittest.TestCase):

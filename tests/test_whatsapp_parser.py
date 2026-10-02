@@ -1,6 +1,6 @@
 import unittest
 from datetime import datetime
-from whatsapp_parser import parse_datetime, normalize_datetime_str, agrupar_mensajes_generator
+from whatsapp_speak.core import parse_datetime, normalize_datetime_str, agrupar_mensajes_generator
 
 
 class TestDatetimeParsing(unittest.TestCase):

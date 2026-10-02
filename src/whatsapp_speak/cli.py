@@ -1,10 +1,14 @@
 import sys
 import os
 import logging
-from whatsapp_parser import agrupar_mensajes_generator
-from stats import contar_por_remitente_from_generator
-from contacts import load_contacts_from_env, resolve_remitentes_generator
-from dates import obtener_rango_fecha
+import io
+
+# Configurar stdout para UTF-8 en Windows
+if sys.platform == "win32":
+    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
+
+from whatsapp_speak.core import agrupar_mensajes_generator, contar_por_remitente_from_generator, obtener_rango_fecha
+from whatsapp_speak.contacts import load_contacts_from_env, resolve_remitentes_generator
 
 try:
     from dotenv import load_dotenv

@@ -1,0 +1,2 @@
+[console_scripts]
+whatsapp-speak = whatsapp_speak.cli:main

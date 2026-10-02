@@ -5,21 +5,40 @@ WhatsSpeak es una herramienta CLI para analizar estadísticas de chats exportado
 
 ## Arquitectura del Proyecto
 
+### Estructura de Directorios
+
+```
+src/whatsapp_speak/
+├── __init__.py
+├── cli.py                  # Interfaz de línea de comandos
+├── core/
+│   ├── __init__.py
+│   ├── parser.py          # Parsing de chats
+│   ├── analyzer.py        # Análisis de estadísticas
+│   └── dates.py           # Manejo de rangos de tiempo
+└── contacts/
+    ├── __init__.py
+    └── loader.py          # Carga de contactos
+
+tests/                      # Suite de tests unitarios
+data/contact_files/        # Archivos CSV de contactos
+```
+
 ### Módulos
 
-#### `whatsapp_parser.py`
+#### `core/parser.py` (ex `whatsapp_parser.py`)
 Responsable del parsing de chats exportados.
 - **`normalize_datetime_str(dt_str)`**: Normaliza fechas con caracteres especiales Unicode
 - **`parse_datetime(dt_str)`**: Convierte strings a objetos `datetime`. Soporta múltiples formatos
 - **`agrupar_mensajes_generator(line_iterable)`**: Generador que agrupa líneas en mensajes completos (maneja mensajes multilínea)
 - **Retorna**: tuplas `(fecha, remitente, texto)`
 
-#### `stats.py`
+#### `core/analyzer.py` (ex `stats.py`)
 Análisis de estadísticas de mensajes.
 - **`contar_por_remitente_from_generator(mensajes_iter, desde=None, hasta=None)`**: Cuenta mensajes por usuario en un rango de fechas
 - **`top_n(conteo_usuarios, n=20)`**: Calcula top N usuarios y total de mensajes
 
-#### `contacts.py`
+#### `contacts/loader.py` (ex `contacts.py`)
 Mapeo de nombres a números de teléfono.
 - **`load_contacts_from_env(default_csv, default_folder)`**: Carga contactos desde:
   1. Carpeta `contact_files/` (múltiples CSVs)
@@ -28,15 +47,15 @@ Mapeo de nombres a números de teléfono.
 - **`resolve_remitentes_generator(mensajes_gen, contacts_map)`**: Reemplaza nombres de remitentes por números de teléfono si existen en el mapeo
 - **`_normalize_name(s)`**: Normaliza nombres para comparación (minúsculas, espacios, sin paréntesis)
 
-#### `dates.py`
+#### `core/dates.py`
 Manejo de rangos de tiempo.
 - **`obtener_rango_fecha(tipo_rango)`**: Calcula inicio/fin de rango según tipo:
   - `'mes_actual'`, `'mes_anterior'`
   - `'año_actual'`, `'año_anterior'`
 - **Retorna**: tupla `(inicio_datetime, fin_datetime, nombre_legible)`
 
-#### `main.py`
-Flujo principal y UI.
+#### `cli.py` (ex `main.py`)
+Flujo principal y UI (interfaz de línea de comandos).
 - **`OPCIONES`**: Tabla de mapeo opción → configuración
 - **`_procesar_archivo()`**: Función genérica que lee, parsea y cuenta mensajes
 - **`mostrar_resultados()`**: Renderiza top 20 con emojis y porcentajes
@@ -105,21 +124,43 @@ CONTACT_FOLDER=contact_files/
 - Python 3.7+
 
 ### Instalación
+
+**Opción 1: Instalar como paquete (Recomendado)**
+```bash
+pip install -e .
+# O con dependencias de desarrollo
+pip install -e ".[dev]"
+```
+
+**Opción 2: Instalar dependencias directamente**
 ```bash
 pip install -r requirements.txt
 ```
 
 ### Ejecución
+
+**Opción 1: Comando instalado (después de `pip install -e .`)**
 ```bash
-# Opción 1: Archivo por defecto (chat.txt)
-python main.py
+whatsapp-speak
+```
 
-# Opción 2: Especificar archivo como argumento
-python main.py mi_chat.txt
+**Opción 2: Como módulo Python**
+```bash
+# Archivo por defecto (chat.txt)
+python -m whatsapp_speak.cli
 
-# Opción 3: Usar variable de entorno
+# Especificar archivo como argumento
+python -m whatsapp_speak.cli mi_chat.txt
+
+# Usar variable de entorno
 export CHAT_FILE=mi_chat.txt
-python main.py
+python -m whatsapp_speak.cli
+```
+
+**Opción 3: Ejecutar desde src/**
+```bash
+cd src
+python -m whatsapp_speak.cli
 ```
 
 ## Flujo de Datos
@@ -146,8 +187,8 @@ chat.txt
 ## Cómo Extender
 
 ### Agregar un nuevo rango de tiempo
-1. Agregar función en `dates.py` que retorne `(inicio, fin, nombre)`
-2. Registrar en `main.py`, tabla `OPCIONES`
+1. Agregar función en `src/whatsapp_speak/core/dates.py` que retorne `(inicio, fin, nombre)`
+2. Registrar en `src/whatsapp_speak/cli.py`, tabla `OPCIONES`
 
 Ejemplo:
 ```python
@@ -161,7 +202,7 @@ elif tipo_rango == 'semana_actual':
 ```
 
 ### Agregar nuevo formato de fecha
-Agregar formato a la lista en `whatsapp_parser.py:parse_datetime()`:
+Agregar formato a la lista en `src/whatsapp_speak/core/parser.py:parse_datetime()`:
 ```python
 formatos = [
     '%d/%m/%y, %I:%M %p',
@@ -174,8 +215,8 @@ formatos = [
 ```
 
 ### Agregar nueva métrica
-1. Crear función en `stats.py` que procese generador de mensajes
-2. Llamar desde `main.py` después de parsear
+1. Crear función en `src/whatsapp_speak/core/analyzer.py` que procese generador de mensajes
+2. Llamar desde `src/whatsapp_speak/cli.py` después de parsear
 
 ## Notas de Rendimiento
 

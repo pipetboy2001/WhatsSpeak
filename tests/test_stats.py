@@ -1,6 +1,6 @@
 import unittest
 from datetime import datetime
-from stats import contar_por_remitente_from_generator, top_n
+from whatsapp_speak.core import contar_por_remitente_from_generator, top_n
 
 
 class TestContarPorRemitente(unittest.TestCase):

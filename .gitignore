@@ -2,3 +2,4 @@
 __pycache__/
 chat.txt
 .env
+data/contact_files/*.csv
